@@ -1,0 +1,183 @@
+openapi: '3.0.0'
+info:
+  title: Proximo Trem Motiva API
+  description: API para consultar o próximo trem da ViaMobilidade (Motiva).
+  version: '1.0.0'
+servers:
+  - url: https://apim-proximotrem-prd-brazilsouth-001.azure-api.net/api/v1
+    description: Servidor de Produção
+
+paths:
+
+  /lines:
+    get:
+      x-amazon-apigateway-integration:
+        type: http_proxy
+        httpMethod: GET
+        uri: https://apim-proximotrem-prd-brazilsouth-001.azure-api.net/api/v1/lines
+
+      summary: Obter todas as linhas de trem
+      description: Retorna uma lista de todas as linhas de trem disponíveis.
+      responses:
+        '200':
+          description: Lista de linhas de trem retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  $ref: '#/components/schemas/LinesData'
+
+
+        '400':
+          description: Requisição inválida. Verifique os parâmetros enviados.
+
+
+        '403':
+          description: Acesso proibido. Verifique suas credenciais.
+
+        '500':
+          description: Erro interno do servidor.
+
+
+
+
+
+  /lines/{lineCode}/stations/{stationCode}/next-train:
+    get:
+      x-amazon-apigateway-integration:
+        type: http_proxy
+        httpMethod: GET
+        uri: https://apim-proximotrem-prd-brazilsouth-001.azure-api.net/api/v1/lines/{lineCode}/stations/{stationCode}/next-train
+        requestParameters:
+          integration.request.path.lineCode: method.request.path.lineCode
+          integration.request.path.stationCode: method.request.path.stationCode
+
+
+      summary: Obter o próximo trem para uma estação específica
+      description: Retorna informações sobre o próximo trem que chegará a uma estação específica em uma linha de trem.
+      parameters:
+        - name: lineCode
+          in: path
+          required: true
+          description: Código da linha de trem.
+          schema:
+            type: string
+        - name: stationCode
+          in: path
+          required: true
+          description: Código da estação de trem.
+          schema:
+            type: string
+
+      responses:
+        '200':
+          description: Informações do próximo trem retornadas com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                $ref: '#/components/schemas/NextTrainData'
+
+        '400':
+          description: Requisição inválida. Verifique os parâmetros enviados.
+        '403':
+          description: Acesso proibido. Verifique suas credenciais.
+        '404':
+          description: Linha ou estação não encontrada.
+        '500':
+          description: Erro interno do servidor.
+
+
+
+
+
+
+components:
+  schemas:
+    Line:
+      type: object
+      properties:
+        Code:
+          type: string
+          description: Código da linha de trem.
+        ColorName:
+          type: string
+          description: Nome da cor associada à linha de trem.
+        ColorHex:
+          type: string
+          description: Código hexadecimal da cor da linha de trem.
+        Line: 
+          type: string
+          description: Nome da linha de trem.
+        StatusCode:
+          type: string
+          description: Código de status da linha de trem.
+
+        StatusLabel:
+          type: string
+          description: Descrição do status da linha de trem.
+
+        Description:
+          type: string
+          description: Descrição detalhada do status da linha de trem.
+
+        StatusColor:
+          type: string
+          description: Cor associada ao status da linha de trem.
+
+
+
+    LinesData:
+      type: object
+      properties:
+        Status:
+          type: boolean
+          description: Indica se a requisição foi bem-sucedida.
+        Message:
+          type: string
+          description: Mensagem adicional sobre a requisição.
+        Data:
+          type: array
+          description: Lista de linhas de trem.
+          items:
+            type: object
+            $ref: '#/components/schemas/Line'
+
+
+    NextTrainData:
+      type: object
+      properties:
+        linha:
+          type: string
+          description: Nome da linha de trem.
+          
+        estacao_origem:
+          type: string
+          description: Nome da estação de origem.
+
+        estacao_destino:
+          type: string
+          description: Nome da estação de destino.
+
+        horario_previsto_chegada:
+          type: string
+          description: Horário previsto de chegada do próximo trem.
+        
+        proximo_em:
+          type: string
+          description: Tempo estimado para a chegada do próximo trem em Segundos.
+
+        atualizado_em:
+          type: string
+          description: Data e hora da última atualização das informações.
+
+        status:
+          type: string
+          description: Status do próximo trem (e.g., "No horário", "Atrasado").
+
+        
+        
+
+              
